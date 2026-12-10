@@ -1,121 +1,67 @@
 
 /* ==========================================
-   J.A.R.V.I.S. - MAIN JAVASCRIPT ENGINE
-   Version 1.0
-   ========================================== */
+   J.A.R.V.I.S. ADVANCED AI SYSTEM
+   Website-to-Python Connection
+========================================== */
 
-// GET HTML ELEMENTS
-
-const commandInput = document.getElementById("commandInput");
-const sendBtn = document.getElementById("sendBtn");
-const micBtn = document.getElementById("micBtn");
-const chatArea = document.getElementById("chatArea");
-
-const currentTime = document.getElementById("currentTime");
-const currentDate = document.getElementById("currentDate");
-
-const systemStatus = document.getElementById("systemStatus");
-const voiceStatus = document.getElementById("voiceStatus");
-const aiStatus = document.getElementById("aiStatus");
-
-const connectionText = document.getElementById("connectionText");
-
-
-// JARVIS CONFIGURATION
-
-const JARVIS_NAME = "J.A.R.V.I.S.";
+const JARVIS_SERVER = "http://127.0.0.1:8765";
 
 let isListening = false;
+let recognition = null;
+let isConnected = false;
 
+// ==========================================
+// PAGE ELEMENTS
+// ==========================================
 
-// INITIALIZATION
+const chatMessages =
+    document.getElementById("chatMessages");
 
-window.addEventListener("load", function () {
+const userInput =
+    document.getElementById("userInput");
 
-    systemStatus.textContent = "ONLINE";
-    voiceStatus.textContent = "READY";
+const sendButton =
+    document.getElementById("sendButton");
 
-    aiStatus.textContent = "BASIC MODE";
+const micButton =
+    document.getElementById("micButton");
 
-    addMessage(
-        "Systems are online. All basic modules are operational. How may I assist you, Sir?",
-        "jarvis"
-    );
+const statusElement =
+    document.getElementById("systemStatus");
 
-    updateClock();
+// ==========================================
+// CHAT MESSAGE DISPLAY
+// ==========================================
 
-    setInterval(updateClock, 1000);
+function addMessage(message, sender = "jarvis") {
 
-    checkVoiceSupport();
-
-});
-
-
-// LIVE CLOCK
-
-function updateClock() {
-
-    const now = new Date();
-
-    currentTime.textContent =
-        now.toLocaleTimeString("en-IN");
-
-    currentDate.textContent =
-        now.toLocaleDateString("en-IN", {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            year: "numeric"
-        });
-
-}
-
-
-// ADD CHAT MESSAGE
-
-function addMessage(message, sender) {
+    if (!chatMessages) {
+        console.error("Chat area not found!");
+        return;
+    }
 
     const messageDiv = document.createElement("div");
 
-    messageDiv.classList.add("message");
-
-    if (sender === "user") {
-        messageDiv.classList.add("user-message");
-    }
-
-    const avatar = document.createElement("div");
-    avatar.classList.add("message-avatar");
-
-    avatar.textContent = sender === "user" ? "U" : "J";
-
-    const content = document.createElement("div");
-    content.classList.add("message-content");
-
-    const name = document.createElement("span");
-
-    name.textContent =
-        sender === "user" ? "YOU" : JARVIS_NAME;
+    messageDiv.className =
+        sender === "user"
+            ? "message user-message"
+            : "message jarvis-message";
 
     const text = document.createElement("p");
-
     text.textContent = message;
 
-    content.appendChild(name);
-    content.appendChild(text);
+    messageDiv.appendChild(text);
+    chatMessages.appendChild(messageDiv);
 
-    messageDiv.appendChild(avatar);
-    messageDiv.appendChild(content);
-
-    chatArea.appendChild(messageDiv);
-
-    chatArea.scrollTop = chatArea.scrollHeight;
-
+    chatMessages.scrollTop =
+        chatMessages.scrollHeight;
 }
 
+// ==========================================
+// VOICE OUTPUT
+// ==========================================
 
-// JARVIS SPEAKING ENGINE
-
-function speak(message) {
+function speak(text) {
 
     if (!("speechSynthesis" in window)) {
         return;
@@ -123,410 +69,342 @@ function speak(message) {
 
     window.speechSynthesis.cancel();
 
-    const speech = new SpeechSynthesisUtterance(message);
+    const speech =
+        new SpeechSynthesisUtterance(text);
 
     speech.lang = "en-IN";
-    speech.rate = 0.92;
-    speech.pitch = 0.85;
+    speech.rate = 1;
+    speech.pitch = 0.9;
     speech.volume = 1;
 
     window.speechSynthesis.speak(speech);
+}
+
+// ==========================================
+// SERVER CONNECTION CHECK
+// ==========================================
+
+async function checkConnection() {
+
+    try {
+
+        const response = await fetch(
+            `${JARVIS_SERVER}/health`
+        );
+
+        if (!response.ok) {
+            throw new Error("Server unavailable");
+        }
+
+        const data = await response.json();
+
+        isConnected = data.status === "online";
+
+        updateConnectionStatus(
+            isConnected
+                ? "AI SERVER CONNECTED"
+                : "SERVER OFFLINE"
+        );
+
+    } catch (error) {
+
+        isConnected = false;
+
+        updateConnectionStatus(
+            "PYTHON SERVER NOT CONNECTED"
+        );
+
+    }
+}
+
+function updateConnectionStatus(message) {
+
+    if (statusElement) {
+        statusElement.textContent = message;
+    }
+
+    console.log("JARVIS:", message);
+}
+
+// ==========================================
+// SEND MESSAGE TO PYTHON AI SERVER
+// ==========================================
+
+async function sendToAI(question) {
+
+    try {
+
+        const response = await fetch(
+            `${JARVIS_SERVER}/command`,
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    command: question
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                "Server returned " + response.status
+            );
+        }
+
+        const data = await response.json();
+
+        if (data.response) {
+            return data.response;
+        }
+
+        if (data.answer) {
+            return data.answer;
+        }
+
+        if (data.message) {
+            return data.message;
+        }
+
+        return "Sorry Sir, I received an empty response.";
+
+    } catch (error) {
+
+        console.error("AI Connection Error:", error);
+
+        return "Sir, I cannot connect to my Python AI server. Please make sure jarvis.py is running.";
+    }
+}
+
+// ==========================================
+// MAIN CHAT FUNCTION
+// ==========================================
+
+async function sendMessage() {
+
+    if (!userInput) return;
+
+    const question = userInput.value.trim();
+
+    if (question === "") return;
+
+    addMessage(question, "user");
+
+    userInput.value = "";
+
+    addMessage("Processing your request...", "jarvis");
+
+    const loadingMessage =
+        chatMessages.lastElementChild;
+
+    if (sendButton) {
+        sendButton.disabled = true;
+    }
+
+    const answer = await sendToAI(question);
+
+    if (loadingMessage) {
+        loadingMessage.querySelector("p").textContent =
+            answer;
+    } else {
+        addMessage(answer, "jarvis");
+    }
+
+    speak(answer);
+
+    if (sendButton) {
+        sendButton.disabled = false;
+    }
+
+    userInput.focus();
+}
+
+// ==========================================
+// BUTTON EVENTS
+// ==========================================
+
+if (sendButton) {
+    sendButton.addEventListener(
+        "click",
+        sendMessage
+    );
+}
+
+if (userInput) {
+
+    userInput.addEventListener(
+        "keydown",
+        function(event) {
+
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+
+        }
+    );
 
 }
 
-
-// JARVIS RESPONSE
-
-function respond(message) {
-
-    addMessage(message, "jarvis");
-
-    speak(message);
-
-}
-
-
-// COMMAND PROCESSING
-
-function processCommand(command) {
-
-    const text = command.toLowerCase().trim();
-
-    if (!text) {
-        return;
-    }
-
-    addMessage(command, "user");
-
-    let response = "";
-
-    // GREETINGS
-
-    if (
-        text.includes("hello") ||
-        text.includes("hi jarvis") ||
-        text === "hi"
-    ) {
-
-        response = "Hello, Sir. JARVIS is at your service.";
-
-    }
-
-    // INTRODUCTION
-
-    else if (
-        text.includes("introduce yourself") ||
-        text.includes("who are you")
-    ) {
-
-        response =
-            "I am JARVIS, your personal artificial intelligence assistant. My systems are currently operating in basic mode.";
-
-    }
-
-    // TIME
-
-    else if (text.includes("time")) {
-
-        response =
-            "The current time is " +
-            new Date().toLocaleTimeString("en-IN");
-
-    }
-
-    // DATE
-
-    else if (
-        text.includes("date") ||
-        text.includes("day")
-    ) {
-
-        response =
-            "Today is " +
-            new Date().toLocaleDateString("en-IN", {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-                year: "numeric"
-            });
-
-    }
-
-    // SYSTEM STATUS
-
-    else if (
-        text.includes("system status") ||
-        text.includes("system check") ||
-        text.includes("status")
-    ) {
-
-        response =
-            "Basic JARVIS website systems are operational. Desktop connection is not yet configured.";
-
-    }
-
-    // OPEN GOOGLE
-
-    else if (text.includes("open google")) {
-
-        window.open("https://www.google.com", "_blank");
-
-        response = "Opening Google, Sir.";
-
-    }
-
-    // OPEN YOUTUBE
-
-    else if (text.includes("open youtube")) {
-
-        window.open("https://www.youtube.com", "_blank");
-
-        response = "Opening YouTube, Sir.";
-
-    }
-
-    // OPEN GITHUB
-
-    else if (text.includes("open github")) {
-
-        window.open("https://github.com", "_blank");
-
-        response = "Opening GitHub, Sir.";
-
-    }
-
-    // OPEN CHATGPT
-
-    else if (text.includes("open chatgpt")) {
-
-        window.open("https://chatgpt.com", "_blank");
-
-        response = "Opening ChatGPT, Sir.";
-
-    }
-
-    // THANK YOU
-
-    else if (
-        text.includes("thank you") ||
-        text.includes("thanks")
-    ) {
-
-        response = "Always happy to assist you, Sir.";
-
-    }
-
-    // SHUTDOWN MESSAGE
-
-    else if (text.includes("goodbye")) {
-
-        response = "Goodbye, Sir. JARVIS is standing by.";
-
-    }
-
-    // HELP
-
-    else if (
-        text.includes("help") ||
-        text.includes("commands")
-    ) {
-
-        response =
-            "You can ask me for the time, date, system status, or ask me to open Google, YouTube, GitHub and ChatGPT.";
-
-    }
-
-    // UNKNOWN COMMAND
-
-    else {
-
-        response =
-            "I have received your command, Sir. However, my advanced AI intelligence module is not connected yet.";
-
-    }
-
-    setTimeout(function () {
-        respond(response);
-    }, 350);
-
-}
-
-
-// SEND BUTTON
-
-function sendCommand() {
-
-    const command = commandInput.value.trim();
-
-    if (command === "") {
-        return;
-    }
-
-    processCommand(command);
-
-    commandInput.value = "";
-
-    commandInput.focus();
-
-}
-
-
-sendBtn.addEventListener("click", sendCommand);
-
-
-// ENTER KEY
-
-commandInput.addEventListener("keydown", function (event) {
-
-    if (event.key === "Enter") {
-        sendCommand();
-    }
-
-});
-
-
-// VOICE RECOGNITION SUPPORT
+// ==========================================
+// VOICE RECOGNITION
+// ==========================================
 
 const SpeechRecognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
 
-let recognition = null;
+if (SpeechRecognition) {
 
+    recognition = new SpeechRecognition();
 
-function checkVoiceSupport() {
+    recognition.lang = "en-IN";
+    recognition.continuous = false;
+    recognition.interimResults = false;
 
-    if (SpeechRecognition) {
+    recognition.onstart = function() {
 
-        recognition = new SpeechRecognition();
+        isListening = true;
 
-        recognition.lang = "en-IN";
+        if (micButton) {
+            micButton.textContent = "🔴";
+        }
 
-        recognition.continuous = false;
+        updateConnectionStatus("LISTENING...");
 
-        recognition.interimResults = false;
+    };
 
-        voiceStatus.textContent = "AVAILABLE";
+    recognition.onresult = function(event) {
 
-        recognition.onstart = function () {
+        const transcript =
+            event.results[0][0].transcript;
 
-            isListening = true;
+        if (userInput) {
+            userInput.value = transcript;
+            sendMessage();
+        }
 
-            micBtn.textContent = "🔴";
+    };
 
-            voiceStatus.textContent = "LISTENING";
+    recognition.onerror = function(event) {
 
-        };
+        console.error(
+            "Voice recognition error:",
+            event.error
+        );
 
+        updateConnectionStatus(
+            "VOICE RECOGNITION ERROR"
+        );
 
-        recognition.onresult = function (event) {
+    };
 
-            const transcript =
-                event.results[0][0].transcript;
+    recognition.onend = function() {
 
-            commandInput.value = transcript;
+        isListening = false;
 
-            sendCommand();
+        if (micButton) {
+            micButton.textContent = "🎙";
+        }
 
-        };
+        checkConnection();
 
+    };
 
-        recognition.onerror = function () {
+}
 
-            respond("I could not understand that command, Sir.");
+if (micButton) {
 
-        };
+    micButton.addEventListener(
+        "click",
+        function() {
 
+            if (!recognition) {
 
-        recognition.onend = function () {
+                addMessage(
+                    "Voice recognition is not supported in this browser.",
+                    "jarvis"
+                );
 
-            isListening = false;
+                return;
+            }
 
-            micBtn.textContent = "🎙";
+            if (isListening) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
 
-            voiceStatus.textContent = "READY";
+        }
+    );
 
-        };
+}
 
-    } else {
+// ==========================================
+// QUICK COMMANDS
+// ==========================================
 
-        voiceStatus.textContent = "UNSUPPORTED";
+function runQuickCommand(command) {
 
+    if (userInput) {
+        userInput.value = command;
+        sendMessage();
     }
 
 }
 
+// ==========================================
+// CLOCK AND DATE
+// ==========================================
 
-// MICROPHONE BUTTON
+function updateClock() {
 
-micBtn.addEventListener("click", function () {
+    const now = new Date();
 
-    if (!recognition) {
+    const clock =
+        document.getElementById("clock");
 
-        respond(
-            "Voice recognition is not supported in this browser. Please try a supported browser such as Chrome."
-        );
+    const date =
+        document.getElementById("date");
 
-        return;
-
+    if (clock) {
+        clock.textContent =
+            now.toLocaleTimeString("en-IN");
     }
 
-    if (isListening) {
-
-        recognition.stop();
-
-    } else {
-
-        try {
-
-            recognition.start();
-
-        } catch (error) {
-
-            console.log("Microphone error:", error);
-
-        }
-
+    if (date) {
+        date.textContent =
+            now.toDateString();
     }
 
-});
+}
 
+setInterval(updateClock, 1000);
+updateClock();
 
-// QUICK COMMANDS
+// ==========================================
+// START JARVIS
+// ==========================================
 
-const quickButtons =
-    document.querySelectorAll(".quick-btn");
+window.addEventListener("load", function() {
 
-quickButtons.forEach(function (button) {
+    checkConnection();
 
-    button.addEventListener("click", function () {
+    setInterval(checkConnection, 5000);
 
-        const command =
-            button.getAttribute("data-command");
-
-        commandInput.value = command;
-
-        sendCommand();
-
-    });
-
-});
-
-
-// SIDEBAR NAVIGATION
-
-const menuButtons =
-    document.querySelectorAll(".menu-item");
-
-menuButtons.forEach(function (button) {
-
-    button.addEventListener("click", function () {
-
-        menuButtons.forEach(function (item) {
-
-            item.classList.remove("active");
-
-        });
-
-        button.classList.add("active");
-
-        const id = button.id;
-
-        if (id === "homeBtn") {
-
-            respond("Dashboard is active, Sir.");
-
-        }
-
-        else if (id === "chatBtn") {
-
-            respond("You are currently in the conversation module, Sir.");
-
-        }
-
-        else if (id === "systemBtn") {
-
-            respond("Website systems are operational. Desktop integration is pending.");
-
-        }
-
-        else if (id === "settingsBtn") {
-
-            respond("Settings module is under development, Sir.");
-
-        }
-
-    });
+    addMessage(
+        "JARVIS online. Checking AI intelligence connection...",
+        "jarvis"
+    );
 
 });
 
+// ==========================================
+// EXPOSE QUICK COMMAND FUNCTION
+// ==========================================
 
-// INITIAL CONSOLE MESSAGE
+window.runQuickCommand = runQuickCommand;
+window.sendMessage = sendMessage;
 
-console.log(
-    "J.A.R.V.I.S. initialized successfully."
-);
-
-console.log(
-    "Awaiting user commands..."
-);
