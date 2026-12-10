@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS | Settings</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .settings-container {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        .settings-heading {
+            margin-bottom: 25px;
+        }
+
+        .settings-heading h1 {
+            color: var(--cyan);
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+        }
+
+        .settings-section {
+            margin-bottom: 22px;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 18px 0;
+            border-bottom: 1px solid rgba(0,234,255,0.12);
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+        .setting-info h3 {
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .setting-info p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .setting-control {
+            min-width: 150px;
+            max-width: 220px;
+        }
+
+        .setting-control select,
+        .setting-control input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            background: #071523;
+            color: var(--cyan);
+            border: 1px solid rgba(0,234,255,0.35);
+            border-radius: 7px;
+        }
+
+        .setting-control input[type="range"] {
+            width: 100%;
+            accent-color: var(--cyan);
+        }
+
+        .toggle {
+            width: 48px;
+            height: 25px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .toggle input {
+            display: none;
+        }
+
+        .toggle span {
+            position: absolute;
+            inset: 0;
+            background: #344454;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .toggle span::before {
+            content: "";
+            position: absolute;
+            width: 19px;
+            height: 19px;
+            left: 3px;
+            top: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .toggle input:checked + span {
+            background: var(--blue);
+        }
+
+        .toggle input:checked + span::before {
+            transform: translateX(23px);
+        }
+
+        .settings-button {
+            padding: 12px 22px;
+            margin: 5px;
+            border: 1px solid var(--cyan);
+            border-radius: 7px;
+            background: rgba(0,234,255,0.1);
+            color: var(--cyan);
+            cursor: pointer;
+        }
+
+        .settings-button:hover {
+            background: var(--cyan);
+            color: #001018;
+        }
+
+        .settings-message {
+            color: var(--green);
+            margin-top: 12px;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            .setting-row {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .setting-control {
+                width: 100%;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="logo">
+            J.A.R.V.I.S.
+            <span>PERSONAL AI SYSTEM</span>
+        </div>
+
+        <nav class="sidebar-menu">
+            <button onclick="location.href='index.html'">
+                ◈ Dashboard
+            </button>
+
+            <button class="active">
+                ⚙ Settings
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            JARVIS SYSTEM CONTROL
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>SETTINGS MODULE</h1>
+                <p>Configure your personal JARVIS system</p>
+            </div>
+
+            <div class="system-status">
+                CONTROL PANEL ONLINE
+            </div>
+        </header>
+
+        <div class="settings-container">
+
+            <section class="panel settings-section">
+                <div class="settings-heading">
+                    <h1>VOICE CONFIGURATION</h1>
+                    <p>Control JARVIS voice responses.</p>
+                </div>
+
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h3>Voice Assistant</h3>
+                        <p>Enable or disable spoken responses.</p>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="voiceEnabled" checked>
+                        <span></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h3>Speech Speed</h3>
+                        <p>Adjust the speaking speed.</p>
+                    </div>
+                    <div class="setting-control">
+                        <input type="range" id="speechSpeed"
+                               min="0.5" max="2" step="0.1" value="1">
+                        <span id="speedValue">1.0</span>
+                    </div>
+                </div>
+
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h3>Speech Pitch</h3>
+                        <p>Adjust the voice pitch.</p>
+                    </div>
+                    <div class="setting-control">
+                        <input type="range" id="speechPitch"
+                               min="0.5" max="2" step="0.1" value="0.9">
+                        <span id="pitchValue">0.9</span>
+                    </div>
+                </div>
+
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h3>Language</h3>
+                        <p>Choose voice recognition language.</p>
+                    </div>
+                    <div class="setting-control">
+                        <select id="voiceLanguage">
+                            <option value="en-IN">English (India)</option>
+                            <option value="en-US">English (USA)</option>
+                            <option value="hi-IN">Hindi</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="settings-button" id="testVoice">
+                    TEST VOICE
+                </button>
+            </section>
+
+            <section class="panel settings-section">
+                <div class="settings-heading">
+                    <h1>AI INTELLIGENCE</h1>
+                    <p>Customize AI response behaviour.</p>
+                </div>
+
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h3>Advanced AI</h3>
+                        <p>Enable AI responses through the Python server.</p>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="advancedAI" checked>
+                        <span></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h3>Detailed Responses</h3>
+                        <p>Prefer more detailed answers.</p>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="detailedResponses">
+                        <span></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h3>Conversation Memory</h3>
+                        <p>Keep conversation history in this browser.</p>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="conversationMemory">
+                        <span></span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="panel settings-section">
+                <div class="settings-heading">
+                    <h1>INTERFACE</h1>
+                    <p>Personalize the JARVIS dashboard.</p>
+                </div>
+
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h3>Interface Theme</h3>
+                        <p>Select your preferred dashboard colour.</p>
+                    </div>
+                    <div class="setting-control">
+                        <select id="interfaceTheme">
+                            <option value="cyan">Arc Reactor Cyan</option>
+                            <option value="blue">Stark Blue</option>
+                            <option value="green">Hologram Green</option>
+                            <option value="red">Iron Red</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h3>Animated Effects</h3>
+                        <p>Enable interface animations.</p>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="animations" checked>
+                        <span></span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="panel settings-section">
+                <div class="settings-heading">
+                    <h1>PRIVACY & SECURITY</h1>
+                    <p>Manage local assistant permissions.</p>
+                </div>
+
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h3>Confirm Important Actions</h3>
+                        <p>Ask before performing important computer actions.</p>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="confirmActions" checked>
+                        <span></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h3>Microphone Permission</h3>
+                        <p>Voice recognition requires browser permission.</p>
+                    </div>
+                    <button class="settings-button" id="testMicrophone">
+                        TEST MICROPHONE
+                    </button>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2>SYSTEM CONFIGURATION</h2>
+
+                <button class="settings-button" id="saveSettings">
+                    SAVE SETTINGS
+                </button>
+
+                <button class="settings-button" id="resetSettings">
+                    RESET SETTINGS
+                </button>
+
+                <p class="settings-message" id="settingsMessage"></p>
+            </section>
+
+        </div>
+
+    </main>
+</div>
+
+<script src="settings.js"></script>
+
+</body>
+</html>
