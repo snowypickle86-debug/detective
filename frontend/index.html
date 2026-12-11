@@ -1,0 +1,387 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#020813">
+
+    <title>J.A.R.V.I.S. 3.0 | Stark Intelligence</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Animated background -->
+    <canvas id="universe"></canvas>
+    <div class="background-glow"></div>
+
+    <!-- HEADER -->
+    <header class="topbar">
+
+        <div class="brand">
+            J.A.R.V.I.S.
+            <small>STARK INTELLIGENCE SYSTEMS</small>
+        </div>
+
+        <div class="system-status">
+            <span class="status-dot"></span>
+            SYSTEM ONLINE
+        </div>
+
+        <div class="clock">
+            <div id="clock">00:00:00</div>
+            <small id="date">INITIALIZING</small>
+        </div>
+
+    </header>
+
+
+    <!-- MAIN DASHBOARD -->
+    <main class="dashboard">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="panel sidebar">
+
+            <h3 class="panel-title">SYSTEM NAVIGATION</h3>
+
+            <nav id="navigation">
+
+                <button class="nav-item active" data-page="dashboard">
+                    <span>◈</span> Dashboard
+                </button>
+
+                <button class="nav-item" data-page="assistant">
+                    <span>◎</span> AI Assistant
+                </button>
+
+                <button class="nav-item" data-page="voice">
+                    <span>♫</span> Voice System
+                </button>
+
+                <button class="nav-item" data-page="computer">
+                    <span>▣</span> Computer Control
+                </button>
+
+                <button class="nav-item" data-page="memory">
+                    <span>◫</span> Memory Bank
+                </button>
+
+                <button class="nav-item" data-page="web">
+                    <span>⌕</span> Web Intelligence
+                </button>
+
+                <button class="nav-item" data-page="settings">
+                    <span>⚙</span> Settings
+                </button>
+
+            </nav>
+
+            <div class="sidebar-info">
+
+                <h3 class="panel-title">CORE DIAGNOSTICS</h3>
+
+                <p>AI CORE: <span class="good">READY</span></p>
+                <p>INTERFACE: <span class="good">ACTIVE</span></p>
+                <p>VOICE: STANDBY</p>
+                <p>PYTHON: DISCONNECTED</p>
+                <p>SECURITY: ACTIVE</p>
+
+            </div>
+
+            <div class="sidebar-info">
+
+                <h3 class="panel-title">ENVIRONMENT</h3>
+
+                <p>BROWSER: <span class="good">ACTIVE</span></p>
+                <p>NETWORK: <span id="sideNetwork">CHECKING</span></p>
+
+            </div>
+
+        </aside>
+
+
+        <!-- CENTRAL CORE -->
+        <section class="panel centre" id="mainContent">
+
+            <div class="welcome">
+                ADVANCED ARTIFICIAL INTELLIGENCE
+            </div>
+
+            <h1 class="hero-title">
+                CENTRAL COMMAND
+            </h1>
+
+
+            <!-- REACTOR -->
+            <div class="reactor">
+
+                <div class="reactor-ring ring-one"></div>
+                <div class="reactor-ring ring-two"></div>
+                <div class="reactor-ring ring-three"></div>
+                <div class="reactor-ring ring-four"></div>
+
+                <div class="reactor-core">
+                    <span>AI</span>
+                </div>
+
+            </div>
+
+
+            <div class="welcome">
+                NEURAL CORE // VERSION 3.0
+            </div>
+
+
+            <!-- HOLOGRAPHIC EARTH -->
+            <div class="earth-area">
+
+                <canvas id="earth" width="420" height="420"></canvas>
+
+                <div class="earth-ring"></div>
+                <div class="earth-ring earth-ring-two"></div>
+
+            </div>
+
+            <div class="welcome">
+                GLOBAL HOLOGRAPHIC PROJECTION
+            </div>
+
+
+            <!-- AUDIO WAVEFORM -->
+            <div class="wave" id="wave">
+
+                <i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i>
+
+            </div>
+
+
+            <!-- VOICE CONTROL -->
+            <button class="voice-button" id="voiceButton">
+                🎤 ACTIVATE JARVIS
+            </button>
+
+            <div class="voice-status" id="voiceStatus">
+                AWAITING YOUR COMMAND, SIR
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT SIDEBAR -->
+        <section class="right">
+
+
+            <!-- SYSTEM MONITOR -->
+            <div class="panel monitor">
+
+                <h3 class="panel-title">
+                    SYSTEM DIAGNOSTICS
+                </h3>
+
+                <div class="stat">
+
+                    <div class="stat-heading">
+                        <span>CPU</span>
+                        <span id="cpu">--</span>
+                    </div>
+
+                    <div class="stat-bar">
+                        <div class="stat-fill" id="cpuBar"></div>
+                    </div>
+
+                </div>
+
+
+                <div class="stat">
+
+                    <div class="stat-heading">
+                        <span>MEMORY</span>
+                        <span id="ram">--</span>
+                    </div>
+
+                    <div class="stat-bar">
+                        <div class="stat-fill" id="ramBar"></div>
+                    </div>
+
+                </div>
+
+
+                <div class="stat-heading">
+                    <span>NETWORK</span>
+                    <span class="good" id="network">CHECKING</span>
+                </div>
+
+                <p class="small-note">
+                    Hardware statistics will be connected through Python.
+                </p>
+
+            </div>
+
+
+            <!-- QUICK ACTIONS -->
+            <div class="panel quick">
+
+                <h3 class="panel-title">
+                    QUICK COMMANDS
+                </h3>
+
+                <div class="quick-grid">
+
+                    <button class="quick-btn" data-command="What time is it?">
+                        <b>◷</b>
+                        TIME
+                    </button>
+
+                    <button class="quick-btn" data-command="Who are you?">
+                        <b>◈</b>
+                        IDENTITY
+                    </button>
+
+                    <button class="quick-btn" data-command="Tell me a joke">
+                        <b>✧</b>
+                        ENTERTAINMENT
+                    </button>
+
+                    <button class="quick-btn" data-command="Hello Jarvis">
+                        <b>◎</b>
+                        GREETING
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- CHAT SYSTEM -->
+            <div class="panel chat-panel">
+
+                <h3 class="panel-title">
+                    JARVIS COMMUNICATION
+                </h3>
+
+                <div class="chat-messages" id="chat">
+
+                    <div class="chat-message">
+                        <strong>J.A.R.V.I.S.:</strong>
+                        <p>
+                            Good day, Sir. All visual systems are operational.
+                            My intelligence module is awaiting connection.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="chat-entry">
+
+                    <input
+                        type="text"
+                        id="command"
+                        placeholder="Enter your command..."
+                        autocomplete="off"
+                    >
+
+                    <button id="sendButton">
+                        ➤
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- BOTTOM PANELS -->
+        <section class="bottom">
+
+            <div class="panel">
+
+                <h3 class="panel-title">
+                    MISSION CONTROL
+                </h3>
+
+                <div class="info">
+
+                    Current Mission: JARVIS 3.0<br>
+                    Development:
+                    <span class="good">IN PROGRESS</span><br>
+                    AI Intelligence: PENDING CONNECTION
+
+                </div>
+
+            </div>
+
+
+            <div class="panel">
+
+                <h3 class="panel-title">
+                    SYSTEM ACTIVITY
+                </h3>
+
+                <div id="activity">
+
+                    <div class="log-line">
+                        [BOOT] Interface initialized.
+                    </div>
+
+                    <div class="log-line">
+                        [CORE] Reactor activated.
+                    </div>
+
+                    <div class="log-line">
+                        [HOLO] Globe projection active.
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="panel">
+
+                <h3 class="panel-title">
+                    SECURITY RADAR
+                </h3>
+
+                <div class="radar"></div>
+
+                <div class="info">
+                    SECURITY:
+                    <span class="good">ACTIVE</span>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer>
+
+        J.A.R.V.I.S. 3.0 |
+        STARK TECHNOLOGY |
+        ADVANCED AI COMMAND CENTRE
+
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+</html>
