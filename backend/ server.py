@@ -1,24 +1,12 @@
 
-# ==========================================
-# J.A.R.V.I.S. 2.0
-# LOCAL WINDOWS PC SERVER
-# ==========================================
-
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
-
-# Project folder (one level above backend)
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 HOST = "127.0.0.1"
 PORT = 8765
 
 
-class JarvisHandler(SimpleHTTPRequestHandler):
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=str(PROJECT_ROOT), **kwargs)
+class JarvisServer(BaseHTTPRequestHandler):
 
     def send_json(self, data, status=200):
         response = json.dumps(data).encode("utf-8")
@@ -26,106 +14,86 @@ class JarvisHandler(SimpleHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(response)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header(
+            "Access-Control-Allow-Methods",
+            "GET, POST, OPTIONS"
+        )
+        self.send_header(
+            "Access-Control-Allow-Headers",
+            "Content-Type"
+        )
         self.end_headers()
 
         self.wfile.write(response)
 
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+
     def do_GET(self):
-
-        if self.path == "/api/status":
+        if self.path == "/health":
             self.send_json({
-                "success": True,
-                "assistant": "J.A.R.V.I.S. 2.0",
-                "status": "ONLINE",
-                "message": "Python server is running."
+                "status": "online",
+                "assistant": "J.A.R.V.I.S.",
+                "message": "Python backend connected"
             })
-            return
-
-        super().do_GET()
+        else:
+            self.send_json({
+                "error": "Unknown endpoint"
+            }, 404)
 
     def do_POST(self):
+        if self.path == "/chat":
+            length = int(self.headers.get("Content-Length", 0))
+            body = self.rfile.read(length)
 
-        if self.path != "/api/chat":
+            try:
+                data = json.loads(body.decode("utf-8"))
+                message = data.get("message", "")
+
+                reply = (
+                    "I received your message: " + str(message) +
+                    ". My AI brain will be connected in the next stage."
+                )
+
+                self.send_json({
+                    "assistant": "J.A.R.V.I.S.",
+                    "reply": reply,
+                    "status": "success"
+                })
+
+            except (json.JSONDecodeError, AttributeError):
+                self.send_json({
+                    "error": "Invalid request"
+                }, 400)
+
+        else:
             self.send_json({
-                "success": False,
-                "error": "Unknown API endpoint."
+                "error": "Unknown endpoint"
             }, 404)
-            return
 
-        try:
-            content_length = int(
-                self.headers.get("Content-Length", 0)
-            )
+    def log_message(self, format, *args):
+        print("[JARVIS]", format % args)
 
-            if content_length <= 0 or content_length > 10000:
-                self.send_json({
-                    "success": False,
-                    "error": "Invalid message size."
-                }, 400)
-                return
-
-            raw_data = self.rfile.read(content_length)
-            data = json.loads(raw_data.decode("utf-8"))
-
-            message = str(data.get("message", "")).strip()
-
-            if not message:
-                self.send_json({
-                    "success": False,
-                    "error": "Please enter a message."
-                }, 400)
-                return
-
-            # Temporary response.
-            # We will connect the AI brain in the next step.
-            reply = (
-                "I received your message: "
-                + message
-                + ". My Python connection is working. "
-                "My advanced AI brain is not connected yet."
-            )
-
-            self.send_json({
-                "success": True,
-                "reply": reply
-            })
-
-        except (ValueError, json.JSONDecodeError):
-            self.send_json({
-                "success": False,
-                "error": "Invalid JSON message."
-            }, 400)
-
-        except Exception:
-            self.send_json({
-                "success": False,
-                "error": "The server could not process your request."
-            }, 500)
-
-
-# ==========================================
-# START SERVER
-# ==========================================
 
 if __name__ == "__main__":
+    print("-----------------------------------")
+    print("       J.A.R.V.I.S. BACKEND")
+    print("-----------------------------------")
+    print("Server starting...")
+    print("Address: http://127.0.0.1:8765")
+    print("Status: http://127.0.0.1:8765/health")
+    print("Press CTRL + C to stop.")
+    print("-----------------------------------")
 
-    server = ThreadingHTTPServer(
-        (HOST, PORT),
-        JarvisHandler
-    )
-
-    print("=" * 45)
-    print("       J.A.R.V.I.S. 2.0 SERVER")
-    print("=" * 45)
-    print("STATUS: ONLINE")
-    print("ADDRESS: http://127.0.0.1:8765")
-    print("Press CTRL + C to stop the server.")
-    print("=" * 45)
+    server = ThreadingHTTPServer((HOST, PORT), JarvisServer)
 
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nJ.A.R.V.I.S. server shutting down...")
-    finally:
+        print("\nJ.A.R.V.I.S. shutting down...")
         server.server_close()
