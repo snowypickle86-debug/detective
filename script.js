@@ -1,21 +1,52 @@
 
-/* =====================================
-   J.A.R.V.I.S. 2.0
-   Python Backend Connection
-   ===================================== */
+/* =========================================
+   J.A.R.V.I.S. 3.0
+   MAIN JAVASCRIPT SYSTEM
+========================================= */
+
+// IMPORTANT:
+// We will replace this URL with your actual
+// Render backend URL after deployment.
+
+const BACKEND_URL = "https://YOUR-RENDER-URL.onrender.com";
+
+
+// =========================================
+// 1. BASIC SYSTEM
+// =========================================
 
 const $ = (id) => document.getElementById(id);
 
-const chatBox = $("chatBox");
-const userInput = $("userInput");
-const chatForm = $("chatForm");
-const sendButton = $("sendButton");
+function addActivity(message) {
+    const activityList = $("activity-list");
 
-const BACKEND_URL = "http://127.0.0.1:8765";
+    if (!activityList) return;
 
-// =====================================
-// CLOCK
-// =====================================
+    const item = document.createElement("div");
+    item.className = "activity-item";
+
+    const dot = document.createElement("span");
+    dot.className = "activity-dot";
+
+    const text = document.createElement("p");
+    text.textContent = message;
+
+    const time = document.createElement("small");
+    time.textContent = new Date().toLocaleTimeString();
+
+    item.append(dot, text, time);
+    activityList.prepend(item);
+
+    // Keep only the latest 8 activities.
+    while (activityList.children.length > 8) {
+        activityList.lastElementChild.remove();
+    }
+}
+
+
+// =========================================
+// 2. LIVE CLOCK
+// =========================================
 
 function updateClock() {
     const now = new Date();
@@ -32,283 +63,644 @@ function updateClock() {
                 day: "numeric",
                 month: "long",
                 year: "numeric"
-            });
+            }).toUpperCase();
     }
 }
 
 updateClock();
 setInterval(updateClock, 1000);
 
-// =====================================
-// CHAT DISPLAY
-// =====================================
 
-function addMessage(sender, message, type) {
-    if (!chatBox) return;
+// =========================================
+// 3. SIDEBAR NAVIGATION
+// =========================================
 
-    const messageElement = document.createElement("div");
-    messageElement.className = "message " + type;
+const navigationButtons =
+    document.querySelectorAll(".nav-item");
 
-    const author = document.createElement("span");
-    author.className = "message-author";
-    author.textContent = sender;
+const pages =
+    document.querySelectorAll(".page");
 
-    const content = document.createElement("div");
-    content.textContent = message;
+navigationButtons.forEach(button => {
 
-    messageElement.appendChild(author);
-    messageElement.appendChild(content);
+    button.addEventListener("click", () => {
 
-    chatBox.appendChild(messageElement);
-    chatBox.scrollTop = chatBox.scrollHeight;
+        const pageName = button.dataset.page;
+
+        pages.forEach(page => {
+            page.classList.remove("active");
+        });
+
+        navigationButtons.forEach(nav => {
+            nav.classList.remove("active");
+        });
+
+        const selectedPage = $(pageName);
+
+        if (selectedPage) {
+            selectedPage.classList.add("active");
+        }
+
+        button.classList.add("active");
+
+        const titles = {
+            dashboard: "COMMAND CENTRE",
+            assistant: "AI ASSISTANT",
+            tasks: "TASK MANAGER",
+            monitor: "SYSTEM MONITOR",
+            voice: "VOICE CONTROL",
+            memory: "MEMORY CENTRE",
+            settings: "SYSTEM SETTINGS"
+        };
+
+        if ($("page-title")) {
+            $("page-title").textContent =
+                titles[pageName] || "J.A.R.V.I.S.";
+        }
+
+        addActivity("Opened " + pageName + " module.");
+    });
+
+});
+
+
+// =========================================
+// 4. CHAT MESSAGE DISPLAY
+// =========================================
+
+function showMessage(containerId, sender, message) {
+
+    const container = $(containerId);
+
+    if (!container) return;
+
+    const messageBox = document.createElement("div");
+
+    messageBox.className =
+        sender === "user"
+            ? "message user-message"
+            : "message jarvis-message";
+
+    const label = document.createElement("span");
+    label.className = "message-label";
+
+    label.textContent =
+        sender === "user" ? "COMMANDER" : "J.A.R.V.I.S.";
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = message;
+
+    messageBox.append(label, paragraph);
+
+    container.appendChild(messageBox);
+    container.scrollTop = container.scrollHeight;
 }
 
-// =====================================
-// CONNECT TO PYTHON BACKEND
-// =====================================
 
-async function sendMessage(message) {
-    message = message.trim();
+// =========================================
+// 5. SEND MESSAGE TO BACKEND
+// =========================================
 
-    if (!message) return;
+async function askJarvis(message, containerId = "chat-messages") {
 
-    addMessage("YOU", message, "user-message");
+    const cleanMessage = message.trim();
 
-    userInput.value = "";
+    if (!cleanMessage) return;
 
-    if (sendButton) {
-        sendButton.disabled = true;
-        sendButton.textContent = "WAIT...";
+    showMessage(containerId, "user", cleanMessage);
+
+    addActivity("New message received.");
+
+    const status = $("chat-status");
+
+    if (status) {
+        status.textContent = "J.A.R.V.I.S. IS THINKING...";
     }
 
     try {
+
+        if (
+            BACKEND_URL.includes("YOUR-RENDER-URL")
+        ) {
+            throw new Error(
+                "Backend URL has not been configured yet."
+            );
+        }
+
         const response = await fetch(
             BACKEND_URL + "/chat",
             {
                 method: "POST",
+
                 headers: {
                     "Content-Type": "application/json"
                 },
+
                 body: JSON.stringify({
-                    message: message
+                    message: cleanMessage
                 })
             }
         );
 
         if (!response.ok) {
-            throw new Error("Server returned " + response.status);
+            throw new Error(
+                "Backend returned error " + response.status
+            );
         }
 
         const data = await response.json();
 
-        addMessage(
-            "J.A.R.V.I.S.",
-            data.reply || "I received an empty response.",
-            "jarvis-message"
-        );
+        if (!data.reply) {
+            throw new Error("No reply received from JARVIS.");
+        }
 
-        addActivity("Python backend responded");
+        showMessage(containerId, "jarvis", data.reply);
+
+        if (status) {
+            status.textContent = "BACKEND CONNECTION ACTIVE";
+        }
+
+        if ($("core-status")) {
+            $("core-status").textContent = "RESPONDING";
+        }
+
+        speakResponse(data.reply);
+
+        addActivity("JARVIS generated a response.");
 
     } catch (error) {
-        addMessage(
-            "J.A.R.V.I.S.",
-            "I cannot connect to the Python server. Please make sure backend/server.py is running on your PC.",
-            "jarvis-message"
-        );
 
-        addActivity("Backend connection failed");
+        console.error("JARVIS ERROR:", error);
 
-        console.error("JARVIS connection error:", error);
+        const errorMessage =
+            "I cannot connect to my cloud backend yet. " +
+            "Please check the backend deployment and URL.";
+
+        showMessage(containerId, "jarvis", errorMessage);
+
+        if (status) {
+            status.textContent = "BACKEND CONNECTION ERROR";
+        }
+
+        addActivity("Backend connection failed.");
 
     } finally {
-        if (sendButton) {
-            sendButton.disabled = false;
-            sendButton.textContent = "SEND";
+
+        if ($("core-status")) {
+            $("core-status").textContent = "STANDBY";
         }
+
     }
 }
 
-if (chatForm) {
-    chatForm.addEventListener("submit", function(event) {
+
+// =========================================
+// 6. DASHBOARD CHAT FORM
+// =========================================
+
+if ($("chat-form")) {
+
+    $("chat-form").addEventListener("submit", event => {
+
         event.preventDefault();
-        sendMessage(userInput.value);
+
+        const input = $("user-input");
+        const message = input.value.trim();
+
+        if (!message) return;
+
+        input.value = "";
+
+        askJarvis(message, "chat-messages");
+
     });
+
 }
 
-// =====================================
-// QUICK ACTIONS
-// =====================================
 
-document.querySelectorAll(".action-button").forEach(button => {
-    button.addEventListener("click", function() {
-        const commands = {
-            time: "What is the time?",
-            date: "What is today's date?",
-            joke: "Tell me a joke",
-            help: "Help me",
-            system: "Show system status",
-            about: "Who are you?"
-        };
+// =========================================
+// 7. FULL AI ASSISTANT CHAT
+// =========================================
 
-        const command = commands[this.dataset.command];
+if ($("assistant-form")) {
 
-        if (command) {
-            sendMessage(command);
-        }
+    $("assistant-form").addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        const input = $("assistant-input");
+        const message = input.value.trim();
+
+        if (!message) return;
+
+        input.value = "";
+
+        askJarvis(message, "assistant-chat");
+
     });
+
+}
+
+
+// =========================================
+// 8. QUICK ACTIONS
+// =========================================
+
+document.querySelectorAll(".action-button")
+.forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const message = button.dataset.action;
+
+        askJarvis(message, "chat-messages");
+
+    });
+
 });
 
-// =====================================
-// ACTIVITY LOG
-// =====================================
 
-function addActivity(message) {
-    const log = $("activityLog");
+// =========================================
+// 9. VOICE OUTPUT
+// =========================================
 
-    if (!log) return;
+function speakResponse(message) {
 
-    const item = document.createElement("div");
-    item.className = "activity-item";
-
-    item.textContent =
-        new Date().toLocaleTimeString("en-IN") +
-        " - " + message;
-
-    log.prepend(item);
-
-    while (log.children.length > 6) {
-        log.removeChild(log.lastElementChild);
+    if (!("speechSynthesis" in window)) {
+        return;
     }
+
+    window.speechSynthesis.cancel();
+
+    const speech =
+        new SpeechSynthesisUtterance(message);
+
+    speech.lang = "en-IN";
+    speech.rate = 1;
+    speech.pitch = 0.9;
+    speech.volume = 1;
+
+    window.speechSynthesis.speak(speech);
+
 }
 
-// =====================================
-// DEMO MONITOR VALUES
-// =====================================
 
-function updateDemoMonitor() {
-    const monitors = [
-        ["cpuValue", "cpuBar"],
-        ["ramValue", "ramBar"],
-        ["networkValue", "networkBar"]
-    ];
+// =========================================
+// 10. VOICE INPUT
+// =========================================
 
-    monitors.forEach(([valueId, barId]) => {
-        const value = Math.floor(Math.random() * 35) + 20;
+const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
 
-        if ($(valueId)) {
-            $(valueId).textContent = value + "%";
+let recognition = null;
+
+if (SpeechRecognition) {
+
+    recognition = new SpeechRecognition();
+
+    recognition.lang = "en-IN";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = () => {
+
+        if ($("voice-status")) {
+            $("voice-status").textContent =
+                "LISTENING TO COMMAND...";
         }
 
-        if ($(barId)) {
-            $(barId).style.width = value + "%";
+        addActivity("Voice recognition started.");
+
+    };
+
+    recognition.onresult = event => {
+
+        const transcript =
+            event.results[0][0].transcript;
+
+        if ($("user-input")) {
+            $("user-input").value = transcript;
         }
-    });
+
+        if ($("voice-status")) {
+            $("voice-status").textContent =
+                "COMMAND RECEIVED";
+        }
+
+        askJarvis(transcript, "chat-messages");
+
+    };
+
+    recognition.onerror = event => {
+
+        console.error("VOICE ERROR:", event.error);
+
+        if ($("voice-status")) {
+            $("voice-status").textContent =
+                "VOICE RECOGNITION ERROR";
+        }
+
+        addActivity("Voice recognition error.");
+
+    };
+
+    recognition.onend = () => {
+
+        if (
+            $("voice-status") &&
+            $("voice-status").textContent ===
+            "LISTENING TO COMMAND..."
+        ) {
+            $("voice-status").textContent =
+                "VOICE SYSTEM STANDBY";
+        }
+
+    };
+
 }
 
-updateDemoMonitor();
-setInterval(updateDemoMonitor, 3000);
 
-// =====================================
-// NAVIGATION
-// =====================================
+// Dashboard microphone
 
-document.querySelectorAll(".nav-button").forEach(button => {
-    button.addEventListener("click", function() {
-        document.querySelectorAll(".nav-button").forEach(item => {
-            item.classList.remove("active");
-        });
+if ($("voice-button")) {
 
-        this.classList.add("active");
+    $("voice-button").addEventListener("click", () => {
 
-        const page = this.dataset.page;
+        startVoiceRecognition();
 
-        addActivity("Selected " + (page || "dashboard"));
     });
-});
 
-// =====================================
-// VOICE RECOGNITION
-// =====================================
-
-const voiceButton = $("voiceButton");
-const voiceStatus = $("voiceStatus");
-
-if (voiceButton) {
-    voiceButton.addEventListener("click", function() {
-        const SpeechRecognition =
-            window.SpeechRecognition ||
-            window.webkitSpeechRecognition;
-
-        if (!SpeechRecognition) {
-            voiceStatus.textContent =
-                "Voice recognition is not supported in this browser.";
-            return;
-        }
-
-        const recognition = new SpeechRecognition();
-
-        recognition.lang = "en-IN";
-        recognition.continuous = false;
-
-        voiceStatus.textContent = "Listening...";
-
-        recognition.onresult = function(event) {
-            const spokenMessage =
-                event.results[0][0].transcript;
-
-            sendMessage(spokenMessage);
-            voiceStatus.textContent = "Command received.";
-        };
-
-        recognition.onerror = function() {
-            voiceStatus.textContent = "Voice recognition failed.";
-        };
-
-        recognition.start();
-    });
 }
 
-// =====================================
-// CHECK PYTHON SERVER
-// =====================================
 
-async function checkBackend() {
-    const statusElement = $("coreStatus");
+// Voice control page microphone
+
+if ($("big-mic")) {
+
+    $("big-mic").addEventListener("click", () => {
+
+        startVoiceRecognition();
+
+    });
+
+}
+
+
+function startVoiceRecognition() {
+
+    if (!recognition) {
+
+        alert(
+            "Your browser does not support voice recognition. " +
+            "Please try Google Chrome."
+        );
+
+        return;
+
+    }
 
     try {
+
+        recognition.start();
+
+    } catch (error) {
+
+        console.log("Voice recognition is already running.");
+
+    }
+
+}
+
+
+// =========================================
+// 11. TASK MANAGER
+// =========================================
+
+const tasks = [];
+
+function renderTasks() {
+
+    const taskList = $("task-list");
+
+    if (!taskList) return;
+
+    taskList.innerHTML = "";
+
+    if (tasks.length === 0) {
+
+        const emptyMessage = document.createElement("p");
+        emptyMessage.className = "muted";
+        emptyMessage.textContent = "No tasks added yet.";
+
+        taskList.appendChild(emptyMessage);
+
+        return;
+
+    }
+
+    tasks.forEach((task, index) => {
+
+        const item = document.createElement("div");
+        item.className =
+            "task-item" +
+            (task.completed ? " completed" : "");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+
+        checkbox.addEventListener("change", () => {
+
+            task.completed = checkbox.checked;
+
+            renderTasks();
+
+        });
+
+        const text = document.createElement("span");
+        text.textContent = task.text;
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "×";
+        deleteButton.title = "Delete task";
+
+        deleteButton.addEventListener("click", () => {
+
+            tasks.splice(index, 1);
+
+            renderTasks();
+
+            addActivity("Task deleted.");
+
+        });
+
+        item.append(checkbox, text, deleteButton);
+
+        taskList.appendChild(item);
+
+    });
+
+}
+
+
+if ($("task-form")) {
+
+    $("task-form").addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        const input = $("task-input");
+        const text = input.value.trim();
+
+        if (!text) return;
+
+        tasks.push({
+            text: text,
+            completed: false
+        });
+
+        input.value = "";
+
+        renderTasks();
+
+        addActivity("New task added.");
+
+    });
+
+}
+
+renderTasks();
+
+
+// =========================================
+// 12. BACKEND HEALTH CHECK
+// =========================================
+
+async function checkBackend() {
+
+    if (
+        BACKEND_URL.includes("YOUR-RENDER-URL")
+    ) {
+
+        updateConnectionStatus(
+            false,
+            "URL NOT SET"
+        );
+
+        return;
+
+    }
+
+    try {
+
         const response = await fetch(
             BACKEND_URL + "/health"
         );
 
         if (!response.ok) {
-            throw new Error("Server unavailable");
+            throw new Error("Backend unavailable");
         }
 
         const data = await response.json();
 
-        if (statusElement) {
-            statusElement.textContent =
-                data.status === "online"
-                ? "PYTHON BACKEND CONNECTED"
-                : "BACKEND OFFLINE";
-        }
+        if (data.status === "online") {
 
-        addActivity("Python backend connected");
+            updateConnectionStatus(
+                true,
+                "CONNECTED"
+            );
+
+        } else {
+
+            throw new Error("Unexpected backend status");
+
+        }
 
     } catch (error) {
-        if (statusElement) {
-            statusElement.textContent =
-                "WAITING FOR PYTHON BACKEND";
-        }
 
-        console.log("Python backend is not connected.");
+        console.error("HEALTH CHECK:", error);
+
+        updateConnectionStatus(
+            false,
+            "DISCONNECTED"
+        );
+
     }
+
 }
+
+
+function updateConnectionStatus(online, message) {
+
+    const status = $("connection-status");
+
+    if (status) {
+        status.textContent = message;
+        status.style.color =
+            online ? "#00ffad" : "#ff7373";
+    }
+
+    if ($("backend-monitor")) {
+        $("backend-monitor").textContent =
+            online ? "CONNECTED" : "OFFLINE";
+    }
+
+    if ($("brain-monitor")) {
+        $("brain-monitor").textContent =
+            online ? "BACKEND ONLINE" : "NOT CONNECTED";
+    }
+
+    if ($("network-value")) {
+        $("network-value").textContent =
+            online ? "CONNECTED" : "OFFLINE";
+    }
+
+    if ($("chat-status")) {
+        $("chat-status").textContent =
+            online
+                ? "CLOUD BACKEND CONNECTED"
+                : "WAITING FOR BACKEND";
+    }
+
+    if ($("core-status")) {
+        $("core-status").textContent =
+            online ? "STANDBY" : "OFFLINE";
+    }
+
+    const liveIndicator =
+        document.querySelector(".live-indicator");
+
+    if (liveIndicator) {
+        liveIndicator.innerHTML =
+            online
+                ? '<span class="status-dot"></span> SYSTEM ONLINE'
+                : '<span class="status-dot" style="background:#ff7373"></span> BACKEND OFFLINE';
+    }
+
+}
+
 
 checkBackend();
 
-// =====================================
-// STARTUP
-// =====================================
+setInterval(checkBackend, 30000);
 
-console.log("J.A.R.V.I.S. interface loaded.");
+
+// =========================================
+// 13. SYSTEM INTERFACE INITIALIZATION
+// =========================================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    addActivity("J.A.R.V.I.S. 3.0 interface loaded.");
+
+    console.log(
+        "J.A.R.V.I.S. 3.0 interface initialized."
+    );
+
+});
+
+
+// =========================================
+// END OF J.A.R.V.I.S. 3.0 SCRIPT
+// =========================================
