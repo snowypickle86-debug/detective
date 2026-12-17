@@ -1,476 +1,482 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>J.A.R.V.I.S. | Advanced Desktop AI</title>
-
-    <meta name="theme-color" content="#050b14">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>J.A.R.V.I.S. 3.0 | AI Command Centre</title>
 
     <link rel="stylesheet" href="style.css">
 
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
 
-<div class="app">
-
     <!-- BACKGROUND -->
     <div class="background-grid"></div>
-    <div class="background-light"></div>
+    <div class="background-glow"></div>
 
+    <!-- MAIN APPLICATION -->
+    <div class="app-container">
 
-    <!-- HEADER -->
-    <header class="header">
-
-        <div class="brand">
-
-            <div class="brand-icon">◈</div>
-
-            <div>
-                <h1>J.A.R.V.I.S.</h1>
-                <small>ADVANCED PERSONAL INTELLIGENCE</small>
-            </div>
-
-            <span class="version">2.0</span>
-
-        </div>
-
-
-        <div class="header-status">
-
-            <span class="green-dot"></span>
-
-            <span id="systemStatus">ALL SYSTEMS STANDBY</span>
-
-        </div>
-
-
-        <div class="header-right">
-
-            <div class="connection">
-                <span class="connection-dot"></span>
-                LOCAL CONNECTION
-            </div>
-
-            <div class="time-container">
-
-                <div id="clock">00:00:00</div>
-
-                <small id="date">LOADING DATE</small>
-
-            </div>
-
-        </div>
-
-    </header>
-
-
-
-    <!-- MAIN CONTENT -->
-    <main class="main-layout">
-
-
-        <!-- LEFT NAVIGATION -->
+        <!-- SIDEBAR -->
         <aside class="sidebar">
 
-            <div class="sidebar-title">
-                COMMAND MENU
+            <div class="brand">
+                <div class="brand-icon">J</div>
+                <div>
+                    <h2>J.A.R.V.I.S.</h2>
+                    <span>VERSION 3.0</span>
+                </div>
             </div>
 
+            <div class="sidebar-section">
+                <p class="section-label">MAIN SYSTEM</p>
 
-            <button class="nav-button active" data-page="dashboard">
-                <span>⌂</span>
-                DASHBOARD
-            </button>
+                <button class="nav-item active" data-page="dashboard">
+                    <span>⌂</span> Dashboard
+                </button>
 
-            <button class="nav-button" data-page="assistant">
-                <span>◉</span>
-                AI ASSISTANT
-            </button>
+                <button class="nav-item" data-page="assistant">
+                    <span>◉</span> AI Assistant
+                </button>
 
-            <button class="nav-button" data-page="voice">
-                <span>♫</span>
-                VOICE INTERFACE
-            </button>
+                <button class="nav-item" data-page="tasks">
+                    <span>▤</span> Tasks
+                </button>
 
-            <button class="nav-button" data-page="memory">
-                <span>▤</span>
-                MEMORY BANK
-            </button>
+                <button class="nav-item" data-page="monitor">
+                    <span>▦</span> System Monitor
+                </button>
+            </div>
 
-            <button class="nav-button" data-page="computer">
-                <span>⌘</span>
-                PC CONTROL
-            </button>
+            <div class="sidebar-section">
+                <p class="section-label">INTELLIGENCE</p>
 
-            <button class="nav-button" data-page="settings">
-                <span>⚙</span>
-                SETTINGS
-            </button>
+                <button class="nav-item" data-page="voice">
+                    <span>♫</span> Voice Control
+                </button>
 
+                <button class="nav-item" data-page="memory">
+                    <span>◈</span> Memory
+                </button>
+
+                <button class="nav-item" data-page="settings">
+                    <span>⚙</span> Settings
+                </button>
+            </div>
 
             <div class="sidebar-bottom">
-
-                <div class="sidebar-title">
-                    SECURITY
-                </div>
-
-                <div class="security-box">
-
-                    <div class="security-symbol">⬡</div>
-
+                <div class="connection-card">
+                    <span class="status-dot"></span>
                     <div>
-                        <strong>PROTECTED</strong>
-                        <small>LOCAL INTERFACE</small>
+                        <strong>CORE STATUS</strong>
+                        <small id="connection-status">INITIALIZING</small>
                     </div>
-
                 </div>
 
-                <div class="security-level">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
-
-                <small class="security-caption">
-                    SECURITY LEVEL 05
-                </small>
-
+                <p class="sidebar-footer">J.A.R.V.I.S. SYSTEMS © 2026</p>
             </div>
 
         </aside>
 
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
 
+            <!-- TOP BAR -->
+            <header class="topbar">
 
-        <!-- CENTRE WORKSPACE -->
-        <section class="workspace">
-
-
-            <!-- WELCOME -->
-            <div class="welcome">
-
-                <div class="welcome-label">
-                    PERSONAL AI INTERFACE
+                <div>
+                    <p class="top-label">PERSONAL AI INTERFACE</p>
+                    <h1 id="page-title">COMMAND CENTRE</h1>
                 </div>
 
-                <h2>WELCOME BACK, COMMANDER</h2>
-
-                <p>
-                    Your personal intelligent assistant is ready.
-                </p>
-
-            </div>
-
-
-
-            <!-- AI CORE -->
-            <div class="core-section">
-
-                <div class="core">
-
-                    <div class="core-ring ring-one"></div>
-
-                    <div class="core-ring ring-two"></div>
-
-                    <div class="core-ring ring-three"></div>
-
-                    <div class="core-ring ring-four"></div>
-
-                    <div class="core-center">
-                        <span>J</span>
+                <div class="topbar-right">
+                    <div class="live-indicator">
+                        <span class="status-dot"></span>
+                        SYSTEM ONLINE
                     </div>
 
+                    <div class="clock">
+                        <span id="clock">00:00:00</span>
+                        <small id="date">LOADING DATE...</small>
+                    </div>
                 </div>
 
+            </header>
 
-                <div class="core-details">
+            <!-- DASHBOARD PAGE -->
+            <section class="page active" id="dashboard">
 
-                    <div class="core-name">
-                        J.A.R.V.I.S. NEURAL CORE
-                    </div>
-
-                    <div class="core-status">
-                        <span class="green-dot"></span>
-                        <span id="coreStatus">STANDBY MODE</span>
-                    </div>
-
-                    <div class="core-description">
-                        ARTIFICIAL INTELLIGENCE ENGINE
-                    </div>
-
-                </div>
-
-            </div>
-
-
-
-            <!-- VOICE AREA -->
-            <div class="voice-section">
-
-                <button id="voiceButton" class="voice-button" type="button">
-
-                    <span>🎙</span>
-
-                </button>
-
-                <div id="voiceStatus">
-                    CLICK TO SPEAK WITH JARVIS
-                </div>
-
-                <small>
-                    VOICE RECOGNITION INTERFACE
-                </small>
-
-            </div>
-
-
-
-            <!-- CHAT TERMINAL -->
-            <section class="terminal">
-
-                <div class="terminal-header">
-
+                <div class="welcome-section">
                     <div>
-                        <span class="terminal-icon">◈</span>
-                        COMMAND TERMINAL
+                        <p class="cyan-text">WELCOME BACK, COMMANDER</p>
+                        <h2>Good day. <span>How can I assist you?</span></h2>
+                        <p class="muted">
+                            Your personal intelligent assistant is ready.
+                        </p>
                     </div>
 
-                    <span class="terminal-ready">
-                        ● READY
-                    </span>
-
+                    <div class="system-version">
+                        <span>J.A.R.V.I.S.</span>
+                        <strong>3.0</strong>
+                    </div>
                 </div>
 
+                <!-- DASHBOARD GRID -->
+                <div class="dashboard-grid">
 
-                <div id="chatBox" class="chat-box">
+                    <!-- AI CORE -->
+                    <div class="panel core-panel">
 
-                    <div class="message jarvis-message">
-
-                        <div class="message-author">
-                            J.A.R.V.I.S.
+                        <div class="panel-heading">
+                            <div>
+                                <span class="panel-tag">ARTIFICIAL INTELLIGENCE</span>
+                                <h3>Neural Core</h3>
+                            </div>
+                            <span class="live-badge">ACTIVE</span>
                         </div>
 
-                        <p>
-                            Good day, Commander. I am online and awaiting your instructions.
+                        <div class="core-visual">
+
+                            <div class="core-ring ring-one"></div>
+                            <div class="core-ring ring-two"></div>
+                            <div class="core-ring ring-three"></div>
+
+                            <div class="core-center">
+                                <div class="core-letter">J</div>
+                                <span>JARVIS</span>
+                            </div>
+
+                        </div>
+
+                        <div class="core-footer">
+                            <span>NEURAL NETWORK</span>
+                            <strong id="core-status">STANDBY</strong>
+                        </div>
+
+                    </div>
+
+                    <!-- QUICK CHAT -->
+                    <div class="panel chat-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <span class="panel-tag">COMMUNICATION MODULE</span>
+                                <h3>Talk to JARVIS</h3>
+                            </div>
+                            <span class="chat-icon">◉</span>
+                        </div>
+
+                        <div class="chat-messages" id="chat-messages">
+                            <div class="message jarvis-message">
+                                <span class="message-label">J.A.R.V.I.S.</span>
+                                <p>
+                                    Good day, Commander. I am ready to assist you.
+                                    How may I help?
+                                </p>
+                            </div>
+                        </div>
+
+                        <form id="chat-form" class="chat-input-area">
+
+                            <input
+                                type="text"
+                                id="user-input"
+                                placeholder="Ask JARVIS anything..."
+                                autocomplete="off"
+                                required
+                            >
+
+                            <button type="button" id="voice-button" title="Voice input">
+                                🎙
+                            </button>
+
+                            <button type="submit" class="send-button">
+                                SEND
+                            </button>
+
+                        </form>
+
+                        <p class="chat-note" id="chat-status">
+                            AI CONNECTION: WAITING FOR BACKEND
                         </p>
 
                     </div>
 
-                </div>
+                    <!-- SYSTEM STATUS -->
+                    <div class="panel status-panel">
 
+                        <div class="panel-heading">
+                            <div>
+                                <span class="panel-tag">LIVE INFORMATION</span>
+                                <h3>System Status</h3>
+                            </div>
+                            <span class="status-symbol">●</span>
+                        </div>
 
-                <form id="chatForm" class="input-area">
+                        <div class="metric">
+                            <div>
+                                <span>CPU USAGE</span>
+                                <strong id="cpu-value">--%</strong>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" id="cpu-bar"></div>
+                            </div>
+                        </div>
 
-                    <span class="input-symbol">&gt;</span>
+                        <div class="metric">
+                            <div>
+                                <span>MEMORY USAGE</span>
+                                <strong id="memory-value">--%</strong>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" id="memory-bar"></div>
+                            </div>
+                        </div>
 
-                    <input
-                        type="text"
-                        id="userInput"
-                        placeholder="Type a command..."
-                        autocomplete="off"
-                        required
-                    >
+                        <div class="metric">
+                            <div>
+                                <span>NETWORK</span>
+                                <strong id="network-value">CHECKING</strong>
+                            </div>
+                            <div class="network-status">
+                                <span class="status-dot"></span>
+                                CONNECTION CHECK
+                            </div>
+                        </div>
 
-                    <button id="sendButton" type="submit">
-                        SEND ↗
-                    </button>
-
-                </form>
-
-            </section>
-
-
-        </section>
-
-
-
-        <!-- RIGHT INFORMATION PANEL -->
-        <aside class="right-panel">
-
-
-            <!-- SYSTEM MONITOR -->
-            <section class="widget">
-
-                <div class="widget-title">
-                    SYSTEM MONITOR
-                </div>
-
-
-                <div class="monitor-item">
-
-                    <div class="monitor-label">
-                        <span>CPU</span>
-                        <strong id="cpuValue">--%</strong>
                     </div>
 
-                    <div class="monitor-bar">
-                        <div id="cpuBar" class="monitor-fill"></div>
+                    <!-- QUICK ACTIONS -->
+                    <div class="panel actions-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <span class="panel-tag">AUTOMATION</span>
+                                <h3>Quick Actions</h3>
+                            </div>
+                        </div>
+
+                        <div class="action-grid">
+
+                            <button class="action-button" data-action="Tell me about yourself">
+                                <span>◈</span>
+                                <strong>About JARVIS</strong>
+                                <small>AI information</small>
+                            </button>
+
+                            <button class="action-button" data-action="What time is it?">
+                                <span>◷</span>
+                                <strong>Time</strong>
+                                <small>Current time</small>
+                            </button>
+
+                            <button class="action-button" data-action="Help me plan my tasks">
+                                <span>▤</span>
+                                <strong>Plan Tasks</strong>
+                                <small>Task assistant</small>
+                            </button>
+
+                            <button class="action-button" data-action="What can you do?">
+                                <span>✧</span>
+                                <strong>Capabilities</strong>
+                                <small>Explore features</small>
+                            </button>
+
+                        </div>
+
                     </div>
-
-                </div>
-
-
-                <div class="monitor-item">
-
-                    <div class="monitor-label">
-                        <span>RAM</span>
-                        <strong id="ramValue">--%</strong>
-                    </div>
-
-                    <div class="monitor-bar">
-                        <div id="ramBar" class="monitor-fill"></div>
-                    </div>
-
-                </div>
-
-
-                <div class="monitor-item">
-
-                    <div class="monitor-label">
-                        <span>NETWORK</span>
-                        <strong id="networkValue">--</strong>
-                    </div>
-
-                    <div class="monitor-bar">
-                        <div id="networkBar" class="monitor-fill"></div>
-                    </div>
-
-                </div>
-
-                <small class="widget-note">
-                    LIVE DATA REQUIRES PYTHON BACKEND
-                </small>
-
-            </section>
-
-
-
-            <!-- QUICK ACTIONS -->
-            <section class="widget">
-
-                <div class="widget-title">
-                    QUICK ACTIONS
-                </div>
-
-                <div class="quick-actions">
-
-                    <button class="action-button" data-command="time">
-                        ◷ CHECK TIME
-                    </button>
-
-                    <button class="action-button" data-command="date">
-                        ▦ CHECK DATE
-                    </button>
-
-                    <button class="action-button" data-command="joke">
-                        ✧ TELL A JOKE
-                    </button>
-
-                    <button class="action-button" data-command="help">
-                        ◈ HELP
-                    </button>
-
-                    <button class="action-button" data-command="system">
-                        ⌘ SYSTEM REPORT
-                    </button>
-
-                    <button class="action-button" data-command="about">
-                        ◎ ABOUT JARVIS
-                    </button>
 
                 </div>
 
-            </section>
+                <!-- ACTIVITY -->
+                <div class="panel activity-panel">
 
-
-
-            <!-- ACTIVITY -->
-            <section class="widget activity-widget">
-
-                <div class="widget-title">
-                    RECENT ACTIVITY
-                </div>
-
-                <div id="activityLog">
-
-                    <div class="activity-item">
-                        <span>01</span>
-                        Interface initialized
+                    <div class="panel-heading">
+                        <div>
+                            <span class="panel-tag">SYSTEM RECORDS</span>
+                            <h3>Recent Activity</h3>
+                        </div>
+                        <span class="activity-label">LIVE LOG</span>
                     </div>
 
-                    <div class="activity-item">
-                        <span>02</span>
-                        Security enabled
-                    </div>
-
-                    <div class="activity-item">
-                        <span>03</span>
-                        Waiting for command
+                    <div id="activity-list">
+                        <div class="activity-item">
+                            <span class="activity-dot"></span>
+                            <p>J.A.R.V.I.S. interface initialized.</p>
+                            <small>STARTUP</small>
+                        </div>
                     </div>
 
                 </div>
 
             </section>
 
+            <!-- ASSISTANT PAGE -->
+            <section class="page" id="assistant">
 
+                <div class="panel full-panel">
+                    <span class="panel-tag">INTELLIGENCE MODULE</span>
+                    <h2>AI Assistant</h2>
+                    <p class="muted">
+                        Communicate with your personal AI assistant.
+                    </p>
 
-            <!-- SYSTEM CONNECTION -->
-            <section class="widget connection-widget">
+                    <div class="large-chat" id="assistant-chat">
+                        <p>J.A.R.V.I.S.: Welcome, Commander. How may I assist?</p>
+                    </div>
 
-                <div class="widget-title">
-                    CONNECTION STATUS
-                </div>
-
-                <div class="connection-row">
-                    AI ENGINE
-                    <span>NOT CONNECTED</span>
-                </div>
-
-                <div class="connection-row">
-                    PYTHON SERVER
-                    <span>OFFLINE</span>
-                </div>
-
-                <div class="connection-row">
-                    MEMORY CORE
-                    <span>STANDBY</span>
+                    <form id="assistant-form" class="chat-input-area">
+                        <input id="assistant-input" placeholder="Enter your message..." required>
+                        <button type="submit" class="send-button">SEND</button>
+                    </form>
                 </div>
 
             </section>
 
+            <!-- TASKS PAGE -->
+            <section class="page" id="tasks">
 
-        </aside>
+                <div class="panel full-panel">
+                    <span class="panel-tag">PRODUCTIVITY MODULE</span>
+                    <h2>Task Manager</h2>
+                    <p class="muted">Organize your daily activities.</p>
 
-    </main>
+                    <form id="task-form" class="task-input">
+                        <input id="task-input" placeholder="Enter a new task..." required>
+                        <button type="submit" class="send-button">ADD TASK</button>
+                    </form>
 
+                    <div id="task-list" class="task-list">
+                        <p class="muted">No tasks added yet.</p>
+                    </div>
+                </div>
 
+            </section>
 
-    <!-- FOOTER -->
-    <footer class="footer">
+            <!-- MONITOR PAGE -->
+            <section class="page" id="monitor">
 
-        <span>J.A.R.V.I.S. 2.0</span>
+                <div class="panel full-panel">
+                    <span class="panel-tag">SYSTEM INTELLIGENCE</span>
+                    <h2>System Monitor</h2>
+                    <p class="muted">
+                        System information and connection diagnostics.
+                    </p>
 
-        <span>JUST A RATHER VERY INTELLIGENT SYSTEM</span>
+                    <div class="monitor-grid">
+                        <div class="monitor-card">
+                            <span>BACKEND</span>
+                            <strong id="backend-monitor">CHECKING</strong>
+                        </div>
 
-        <span>DESKTOP EDITION</span>
+                        <div class="monitor-card">
+                            <span>AI BRAIN</span>
+                            <strong id="brain-monitor">NOT CONNECTED</strong>
+                        </div>
 
-    </footer>
+                        <div class="monitor-card">
+                            <span>INTERFACE</span>
+                            <strong>ONLINE</strong>
+                        </div>
 
+                        <div class="monitor-card">
+                            <span>VERSION</span>
+                            <strong>3.0</strong>
+                        </div>
+                    </div>
+                </div>
 
-</div>
+            </section>
 
+            <!-- VOICE PAGE -->
+            <section class="page" id="voice">
 
-<script src="./script.js" defer></script>
+                <div class="panel full-panel center-panel">
+                    <span class="panel-tag">VOICE RECOGNITION</span>
+                    <h2>Voice Control</h2>
+                    <p class="muted">
+                        Use your microphone to communicate with JARVIS.
+                    </p>
+
+                    <button class="big-mic" id="big-mic">🎙</button>
+
+                    <h3 id="voice-status">VOICE SYSTEM STANDBY</h3>
+                    <p class="muted">
+                        Microphone permission may be required.
+                    </p>
+                </div>
+
+            </section>
+
+            <!-- MEMORY PAGE -->
+            <section class="page" id="memory">
+
+                <div class="panel full-panel">
+                    <span class="panel-tag">KNOWLEDGE MODULE</span>
+                    <h2>Memory Centre</h2>
+                    <p class="muted">
+                        Conversation memory and saved information will be
+                        configured here.
+                    </p>
+
+                    <div class="monitor-card">
+                        <span>MEMORY STATUS</span>
+                        <strong>NOT CONFIGURED</strong>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- SETTINGS PAGE -->
+            <section class="page" id="settings">
+
+                <div class="panel full-panel">
+                    <span class="panel-tag">CONFIGURATION</span>
+                    <h2>System Settings</h2>
+
+                    <div class="setting-row">
+                        <div>
+                            <strong>Assistant Name</strong>
+                            <p class="muted">Your AI assistant identity.</p>
+                        </div>
+                        <span>J.A.R.V.I.S.</span>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <strong>System Version</strong>
+                            <p class="muted">Current application version.</p>
+                        </div>
+                        <span>3.0</span>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <strong>Interface Theme</strong>
+                            <p class="muted">Futuristic cyan cyber interface.</p>
+                        </div>
+                        <span>CYBER BLUE</span>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- FOOTER -->
+            <footer class="main-footer">
+                <span>J.A.R.V.I.S. 3.0</span>
+                <span>PERSONAL ARTIFICIAL INTELLIGENCE SYSTEM</span>
+                <span>ALL SYSTEMS MONITORED</span>
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="script.js"></script>
 
 </body>
 </html>
-
